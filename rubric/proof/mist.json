@@ -1,0 +1,72 @@
+{
+  "format": "MOSS-60",
+  "stage": 1,
+  "origin": "manual",
+  "commands": [
+    [
+      2,
+      24
+    ],
+    [
+      14,
+      45
+    ],
+    [
+      2,
+      30
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      2,
+      40
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      2,
+      57
+    ],
+    [
+      14,
+      43
+    ],
+    [
+      2,
+      35
+    ]
+  ],
+  "final": {
+    "stage": "mist",
+    "frame": 276,
+    "mode": "clear",
+    "foot": [
+      1749.111,
+      190
+    ],
+    "velocity": [
+      5.35,
+      0
+    ],
+    "ground": 4,
+    "hooked": -1,
+    "angle": 0,
+    "radius": 0,
+    "previous": -1,
+    "mask": 3,
+    "linked": false,
+    "flags": 2,
+    "dew": 7,
+    "jumps": 4,
+    "hooks": 2,
+    "casts": 2,
+    "airLinks": 0,
+    "miss": 0,
+    "reason": "",
+    "stars": 3
+  }
+}

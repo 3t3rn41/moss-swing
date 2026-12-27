@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>苔谷飞索 · 栗尾归巢</title>
+<link rel="stylesheet" href="nest.css">
+<script>document.ccConfig={COCOS2D_DEBUG:0,showFPS:false,tag:'grove',frameRate:60,renderMode:1}</script>
+<script src="../input/trail.js"></script>
+<script src="../input/chestnut.js"></script>
+<script src="leap.js"></script>
+<script src="lines.js"></script>
+<script src="record.js"></script>
+<script src="wood.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">
+  <svg viewBox="0 0 64 58" width="54" height="50" aria-hidden="true"><g fill="none" stroke="#ffd669" stroke-width="5"><circle cx="29" cy="35" r="14"/><path d="M30 18Q32 7 41 6"/></g><path d="M30 20Q26 2 5 8Q10 25 30 20ZM36 18Q54 0 59 9Q58 28 36 18Z" fill="#9fe8a4"/><path d="M29 25L32 32L39 35 32 38 29 45 26 38 19 35 26 32Z" fill="#fff5c4"/></svg>
+  <h1>苔谷飞索</h1><span>栗尾归巢</span>
+ </div>
+ <div class="bar">
+   <button id="ease" aria-pressed="true">缓摆 · 开</button>
+   <button id="book">玩法</button>
+   <button id="wait" disabled>暂停</button>
+   <button id="menu" disabled>选关</button>
+ </div>
+</header>
+<section class="screen">
+ <div class="tally" aria-label="本段进度">
+   <strong id="course">露苔崖</strong>
+   <div class="tokens">
+    <span><i class="rope"></i>藤环 <b id="loops">0 / 1</b></span><span><i class="tear"></i>露珠 <b id="drops">0 / 3</b></span>
+    <span id="pair" hidden>换索 <b id="chain">待接</b></span><span>返回 <b id="returns">0</b></span>
+   </div>
+   <output id="watch">0.0 s</output>
+ </div>
+ <div class="field">
+  <div id="theater"><canvas id="grove" width="960" height="540" tabindex="0" aria-label="松林峡谷，向右奔跑并抓住藤环。"></canvas></div>
+  <div id="rehearsal" hidden>路线示范</div>
+  <section id="curtain" aria-label="关卡与进程">
+   <div id="card">
+    <span id="kicker"></span>
+    <h2 id="heading"></h2>
+    <p id="prompt"></p>
+    <div id="tabs" role="group" aria-label="选择山谷"></div>
+    <div class="actions"><button id="continue"></button><button id="other"></button></div>
+    <div id="more"><button id="flag" hidden>回旗点</button><button id="retry">本段重来</button><button id="replay">回看</button><button id="save">导出操作</button></div>
+   </div>
+  </section>
+ </div>
+ <div class="controls">
+   <div class="group">
+    <button class="pad direction" data-bit="1" aria-label="向左"><b>←</b><small>A</small></button>
+    <button class="pad direction" data-bit="2" aria-label="向右"><b>→</b><small>D</small></button>
+   </div>
+   <div id="advice" aria-live="polite">向前跳起，抓住藤环</div>
+   <div class="group">
+    <button class="pad spring" data-bit="4"><b>跳跃</b><small>J</small></button>
+    <button class="pad coil" data-bit="8"><b>牵索</b><small>K</small></button>
+   </div>
+ </div>
+</section>
+<div class="tail">
+ <span>J 起跳　·　按住 K 抓索　·　金箭头出现时松 K</span>
+ <span>R 回旗点　·　P 暂停　·　Enter 继续</span>
+</div>
+<div id="toast" role="status"></div>
+</main>
+<dialog id="manual" aria-labelledby="guideTitle">
+ <form method="dialog"><button id="close" aria-label="关闭">×</button></form>
+ <h2 id="guideTitle">栗尾的护巢手册</h2>
+ <p>林间风暴吹散了三只雏鸟。栗尾要穿过三段山谷，点亮途中的藤环，落到右侧鸟巢。每段有三滴露珠，集齐能多拿一颗星。</p>
+ <h3>第一跳</h3><p>按住 D 向右跑，到第一块草台右半段时按 J 跳起，同时按住 K。接到藤环后仍然按住 D。白色轨迹表示按当前朝向松手后的预计去向，金色箭头表示按这个方向能接到下一处目标。松开 K 抛出，落到旗点可松开 D。</p>
+ <h3>过风谷与换索</h3><p>第二段的淡色箭头代表气流，青色木台会上下移动。避开红色刺球。第三段先跳上有旗的台面，再跳接第一枚藤环。看到“松开 · 再抓”就松开 K，再按住 K，第二枚进入范围会自动接住。中途保持向右。记得第二次放手。</p>
+ <h3>操作和记录</h3><p>方向键或 A、D 移动。空格、上箭头、J 均可起跳，K 或 E 牵索。触屏可同时按多个按钮。缓摆开启时，挂索阶段以 45% 速度推进。轨迹按持续朝面向移动预测，换索时按第 5 帧重新按住牵索预测。</p>
+ <p>P 或 Esc 暂停，Enter 继续。离开页面会暂停。继续时重新按住方向，若正在挂索，会自动抓握，按住牵索接管，松开牵索即可跃出。按 R 或暂停后点“回旗点”返回最近旗点，计一次返回。选关会结束当前尝试。示范和回看单独播放，成绩只取手动通关。操作可以导出成 JSON，每段上限为 30 分钟模拟时间和 72,000 组连续输入。</p>
+ <h3>星级</h3><p>接齐指定藤环并到巢获一星，第三段还需完成空中换索。收齐三滴露珠再得一星。前两项满足后，全程零返回并在本段时限内完成获第三星。时限依次为 11.5、16、约 19.17 秒，按 60 Hz 逻辑帧计时。开关缓摆不改变计分规则。刷新后本页成绩清空。</p>
+</dialog>
+<noscript>请启用浏览器的 JavaScript。</noscript>
+<script src="vendor/cocos.js"></script>
+<script src="valley.js"></script>
+</body>
+</html>
