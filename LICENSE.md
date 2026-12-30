@@ -5,9 +5,9 @@
 |对象|形成和来源|适用许可|
 |---|---|---|
 |brief、README、input/trail.js|本题原创模拟委托、路线及实体参数|下述原创部分许可|
-|input/chestnut.js、portrait.cjs、chestnut.svg、chestnut.png|自绘矢量形状 41 条，按分组脚本导出 SVG，离线透明栅格化 PNG|原创部分许可|
-|game 除 vendor 外|本题编写的玩法、控制器、页面、回看、测试、树木、装饰、角色动画和鸟巢。字形使用系统字体。|原创部分许可|
-|rubric|本题试玩方法、量表、实测按键、截图、观测、调试与设计记录|原创部分许可|
+|input/chestnut.js、portrait.cjs、chestnut.svg、chestnut.png|自绘矢量形状 41 条、18 组渐变与程序生成的 6,695 笔细节，按分组脚本导出 SVG，离线透明栅格化 PNG|原创部分许可|
+|game 除 vendor 外|本题编写的玩法、控制器、页面、逐帧回看、物理与姿态校验、远山、树木、装饰、角色骨架与动作和鸟巢。字形使用系统字体。|原创部分许可|
+|rubric|本题试玩方法、量表、浏览器自动化脚本、实测按键、截图、观测、调试与设计记录|原创部分许可|
 |game/vendor/cocos.js|[cocos2d-html5 2.2.2 发布包](https://registry.npmjs.org/cocos2d-html5/-/cocos2d-html5-2.2.2.tgz) 的 41 个脚本，按 baseCfg.js 的 baseJsList 顺序以换行和分号拼接。|MIT，代码自带版权与许可声明，另附[组件顺序及许可原文](game/vendor/LICENSE.md)。|
 
 ## 原创部分许可

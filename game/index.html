@@ -11,6 +11,8 @@
 <script src="leap.js"></script>
 <script src="lines.js"></script>
 <script src="record.js"></script>
+<script src="ranger.js"></script>
+<script src="canopy.js"></script>
 <script src="wood.js"></script>
 </head>
 <body>
@@ -50,7 +52,13 @@
    </div>
   </section>
  </div>
- <div class="controls">
+ <div id="seek" hidden>
+  <button id="backStep" type="button" aria-label="上一帧">−1</button>
+  <div class="axis"><output id="frameInfo"></output><input type="range" id="position" min="0" max="1" step="1" value="0" aria-label="复演帧号"></div>
+  <button id="nextStep" type="button" aria-label="下一帧">+1</button>
+  <button id="resumeFilm" type="button">播放</button>
+ </div>
+ <div class="controls" id="controls">
    <div class="group">
     <button class="pad direction" data-bit="1" aria-label="向左"><b>←</b><small>A</small></button>
     <button class="pad direction" data-bit="2" aria-label="向右"><b>→</b><small>D</small></button>
@@ -72,10 +80,11 @@
  <form method="dialog"><button id="close" aria-label="关闭">×</button></form>
  <h2 id="guideTitle">栗尾的护巢手册</h2>
  <p>林间风暴吹散了三只雏鸟。栗尾要穿过三段山谷，点亮途中的藤环，落到右侧鸟巢。每段有三滴露珠，集齐能多拿一颗星。</p>
- <h3>第一跳</h3><p>按住 D 向右跑，到第一块草台右半段时按 J 跳起，同时按住 K。接到藤环后仍然按住 D。白色轨迹表示按当前朝向松手后的预计去向，金色箭头表示按这个方向能接到下一处目标。松开 K 抛出，落到旗点可松开 D。</p>
+ <h3>第一跳</h3><p>按住 D 向右跑，到第一块草台右半段时按 J 跳起，同时按住 K。接到藤环后仍然按住 D。浅青轨迹表示按当前朝向松手后的预计去向，金色箭头表示按这个方向能接到下一处目标。松开 K 抛出，落到旗点可松开 D。</p>
  <h3>过风谷与换索</h3><p>第二段的淡色箭头代表气流，青色木台会上下移动。避开红色刺球。第三段先跳上有旗的台面，再跳接第一枚藤环。看到“松开 · 再抓”就松开 K，再按住 K，第二枚进入范围会自动接住。中途保持向右。记得第二次放手。</p>
  <h3>操作和记录</h3><p>方向键或 A、D 移动。空格、上箭头、J 均可起跳，K 或 E 牵索。触屏可同时按多个按钮。缓摆开启时，挂索阶段以 45% 速度推进。轨迹按持续朝面向移动预测，换索时按第 5 帧重新按住牵索预测。</p>
  <p>P 或 Esc 暂停，Enter 继续。离开页面会暂停。继续时重新按住方向，若正在挂索，会自动抓握，按住牵索接管，松开牵索即可跃出。按 R 或暂停后点“回旗点”返回最近旗点，计一次返回。选关会结束当前尝试。示范和回看单独播放，成绩只取手动通关。操作可以导出成 JSON，每段上限为 30 分钟模拟时间和 72,000 组连续输入。</p>
+ <h3>逐帧练习</h3><p>点“看示范”或“回看”，再按 P 或点“暂停”。拖动下方滑条或逐帧前后移动，查看当帧按键、手上藤环和预计落点。按左右方向键可单步。点“播放”继续。换索演示可对照第三关第 115、116、123 帧。</p>
  <h3>星级</h3><p>接齐指定藤环并到巢获一星，第三段还需完成空中换索。收齐三滴露珠再得一星。前两项满足后，全程零返回并在本段时限内完成获第三星。时限依次为 11.5、16、约 19.17 秒，按 60 Hz 逻辑帧计时。开关缓摆不改变计分规则。刷新后本页成绩清空。</p>
 </dialog>
 <noscript>请启用浏览器的 JavaScript。</noscript>

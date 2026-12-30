@@ -23,7 +23,7 @@ function verify(){
  eq(require('../input/chestnut.js').length,41);
  const marker=file(path.join(__dirname,'vendor','cocos.js'));
  A.ok(marker.includes('Cocos2d-html5-v2.2.2'));
- for(const name of ['valley.js','wood.js','vendor/cocos.js'])A.ok(file(path.join(__dirname,'index.html')).includes(name));
+ for(const name of ['valley.js','wood.js','ranger.js','canopy.js','vendor/cocos.js'])A.ok(file(path.join(__dirname,'index.html')).includes(name));
  console.log('R01 R02 · assets and course data');
  // Compare two different sets of inputs and their independent expected endpoints.
  const ends=[
@@ -130,5 +130,7 @@ function verify(){
  ];
  for(const reject of invalid)A.throws(reject);
  console.log('R09 R10 · '+catalog.length+' browser records, '+invalid.length+' rejected invalid cases');
+ const rig=require('./pose.cjs')();eq(rig.length,8);
+ console.log('R04 R06 · '+rig.length+' pose streams, rope, limb lengths and support verified');
  console.log('RESULT PASS · '+eqs+' equality checks plus numeric, bounds and rejection assertions');
 }

@@ -40,12 +40,11 @@ function gauge(){
  write('returns',String(q.fallen));write('watch',(q.t/60).toFixed(1)+' s');
  let note='跑向右边的巢，途中接齐藤环';
  if(panel==='choice')note='按 J 跳起，按住 K 抓住藤环';
- else if(kind==='tour')note='示范播放 · 只展示输入路线';
- else if(kind==='replay')note='正在复演刚才的按键';
+ else if(kind!=='manual')note=(kind==='tour'?'示范':'回看')+' · '+(keyLabel(q.pre)||'松开')+' · P 逐帧练习';
  else if(panel==='pause')note='已暂停 · 继续时重新按下方向';
  else if(panel==='lost')note='按 Enter 回旗点，继续这一段';
  else if(panel==='clear')note='已归巢 · 可以导出本次操作记录';
- else if(q.current)note=guard?'索已保留 · 按住 K 接管再松手':vision?.good?vision.transfer?'松开 K，再按住 K 接下一环':'按住方向，松开 K 抛出':'继续按住 K，摆向下一处';
+ else if(q.current)note=guard?'索已保留 · 按住 K 接管再松手':vision?.good?(vision.transfer?'松开 K，再抓':'松开 K 抛出')+' · '+vision.eta+' 帧后'+(vision.transfer?'可换索':'落台'):'继续按住 K，摆向下一处';
  else if(q.previous===0&&d.pair&&!q.linked)note='再按住 K，连续接到第二枚藤环';
  else if(q.rock===-1&&F.available(q)!==-1)note='藤环已在范围内 · 按住 K';
  else if(q.blocked)note='藤环还没接齐 · 按 R 回退';
@@ -59,10 +58,36 @@ function gauge(){
 function describe(kicker,name,caption,go,aside){
  write('kicker',kicker);write('heading',name);write('prompt',caption);write('continue',go);write('other',aside);
 }
+function keyLabel(bits){
+ return [[1,'←'],[2,'→'],[4,'J 跳'],[8,'K 索']].filter(([b])=>bits&b).map(x=>x[1]).join(' ');
+}
+function tape(){return kind==='tour'?RidgeLines[stage]:safe?.q.trace||[]}
+function timeline(){
+ const open=kind!=='manual'&&panel==='pause';
+ id('seek').hidden=!open;id('controls').hidden=open;
+ if(!open)return;
+ const total=tape().reduce((a,[v,n])=>a+(v>=0?n:0),0);
+ id('position').max=total;id('position').value=q.t;
+ id('backStep').disabled=q.t===0;id('nextStep').disabled=q.t===total;
+ const state=q.current?'环 '+(q.current.id+1):q.rock>=0?'台 '+(q.rock+1):q.mode==='lost'?'落空':'空中';
+ write('frameInfo',q.t+' / '+total+'　'+(keyLabel(q.pre)||'松开')+'　'+state);
+}
+function seek(n){
+ if(kind==='manual'||panel!=='pause')return;
+ q=F.spawn(stage);cursor=V.bitsAt(tape());
+ while(q.t<n){
+   const v=cursor();
+   if(v===null)break;
+   if(v<0)F.restore(q,v===-2);
+   else F.tick(q,v);
+ }
+ vision=q.current?F.predict(q):null;drift=0;worldTime=q.t/T.hz;
+ timeline();gauge();align();
+}
 function refresh(){
  const d=F.room(q),playing=panel==='run',choosing=panel==='choice';
  const manual=kind==='manual',tour=kind==='tour',replay=kind==='replay';
- id('curtain').hidden=playing;id('curtain').dataset.show=panel;
+ timeline();id('curtain').hidden=playing||(!manual&&panel==='pause');id('curtain').dataset.show=panel;
  id('tabs').hidden=!choosing;id('more').hidden=choosing||!manual;
  id('rehearsal').hidden=manual;write('rehearsal',replay?'操作回看':'路线示范');
  id('menu').disabled=choosing;id('wait').disabled=!(playing||panel==='pause');
@@ -144,6 +169,8 @@ function save(){
  setTimeout(()=>URL.revokeObjectURL(addr),2200);announce('已导出 '+q.t+' 帧按键');
 }
 function act(command){
+ if(command==='backStep'||command==='nextStep'){seek(q.t+(command==='backStep'?-1:1));return}
+ if(command==='resumeFilm'){resume();return}
  if(command==='continue'){
     if(panel==='pause')resume();
     else if(panel==='lost'){F.restore(q);panel='run';vision=null;drift=0;forget();refresh()}
@@ -163,6 +190,7 @@ function act(command){
  }
 }
 function install(){
+ id('position').addEventListener('input',e=>seek(+e.target.value));
  document.addEventListener('click',e=>{
    const node=e.target.closest('button');
    if(!node||node.disabled||node.dataset.bit||id('manual').open)return;
@@ -181,6 +209,7 @@ function install(){
  document.addEventListener('keydown',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey||id('manual').open||e.isComposing)return;
    const k=e.code,bit=bind[k];
+   if(kind!=='manual'&&panel==='pause'&&['ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();seek(q.t+(k==='ArrowRight'?1:-1));return}
    if(['Enter','Space'].includes(k)&&document.activeElement?.tagName==='BUTTON')return;
    if(!bit&&!['KeyP','KeyR','Escape','Enter'].includes(k))return;
    e.preventDefault();if(e.repeat)return;
@@ -222,8 +251,8 @@ for(const [prop,count,z,paint,pos] of stages){
 }
 const nest=spawnNode(7,c=>A.nursery(c,q,worldTime));
 spawnNode(8,c=>A.filament(c,q,vision));
-const actor=spawnNode(9,c=>A.sprite(c,q,worldTime));
-spawnNode(10,c=>{if(panel==='run'){A.startHint(c,q);A.upper(c,q,worldTime)}});
+const actor=spawnNode(9,c=>A.sprite(c,q,worldTime,vision));
+spawnNode(10,c=>{if(panel==='run'||(kind!=='manual'&&panel==='pause')){A.startHint(c,q);A.upper(c,q,worldTime)}});
 function align(){
  const d=F.room(q);
  for(const {prop,i,o,pos} of crew){
@@ -252,6 +281,7 @@ const Controller=cc.Node.extend({
  }
 });
 const driver=new Controller();valley.addChild(driver,12);driver.scheduleUpdate();
+Ranger.warm();
 install();align();refresh();chief.runWithScene(valley);
 window.MossView={
  read:()=>({...snap(),panel,kind,guard,pressed:pressed(),observed,gentle,preview:vision?.good||false,
